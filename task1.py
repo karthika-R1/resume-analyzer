@@ -3,29 +3,29 @@ import tiktoken
 import pymupdf
 
 
-def read_resume(path):
+def read(path):
     if path.lower().endswith(".pdf"):
         doc = pymupdf.open(path)
-        raw_text = ""
+        rawtxt = ""
         for page in doc:
-            raw_text += page.get_text() + "\n"
+            rawtxt += page.get_text() + "\n"
         doc.close()
 
-        if raw_text.strip() == "":
+        if rawtxt.strip() == "":
             raise ValueError("Empty or scanned PDF: No text found.")
 
     elif path.endswith(".txt"):
         with open(path, "r", encoding="utf-8") as file:
-            raw_text = file.read()
+            rawtxt = file.read()
 
-        if raw_text.strip() == "":
+        if rawtxt.strip() == "":
             raise ValueError("Empty text file.")
 
     else:
-        raise ValueError("Unsupported file. Please use .pdf or .txt")
+        raise ValueError("Unsupported file.")
 
-    clean_lines = []
-    for line in raw_text.splitlines():
+    clean = []
+    for line in rawtxt.splitlines():
         line = line.strip()  
 
         if line == "":
@@ -35,9 +35,9 @@ def read_resume(path):
             continue
 
         line = " ".join(line.split())
-        clean_lines.append(line)
+        clean.append(line)
 
-    return "\n".join(clean_lines)
+    return "\n".join(clean)
 tokenizer = tiktoken.get_encoding("cl100k_base")
 folder = "sample"
 
@@ -45,7 +45,7 @@ for filename in sorted(os.listdir(folder)):
     file_path = os.path.join(folder, filename)
 
     try:
-        text = read_resume(file_path)
+        text = read(file_path)
         char_count = len(text)
         token_count = len(tokenizer.encode(text))
         print(f"{filename} -> Characters: {char_count}, Tokens: {token_count}")
